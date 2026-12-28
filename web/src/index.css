@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-primary: #e11d48;
+  --color-primary-dark: #be123c;
+  --color-accent: #d91b5c;
+  --color-surface: #f8f9fa;
+  --color-ink: #1e293b;
+  --color-muted: #55637a;
+  --color-line: #e2e8f0;
+  --color-success: #15803d;
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-ink antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@utility input {
+  @apply w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-base text-ink;
+  &[aria-invalid='true'] {
+    @apply border-red-700;
+  }
+}
+
+@utility card {
+  @apply rounded-xl border border-line bg-white p-4 sm:p-5;
+}

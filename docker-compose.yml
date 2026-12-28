@@ -1,0 +1,49 @@
+name: swasthik
+
+# Local development services. Host ports differ from the defaults so they
+# never clash with a MySQL/MariaDB (XAMPP) or Redis already on the machine.
+services:
+  mysql:
+    image: mysql:8.4
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci --default-time-zone=+00:00
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-swasthik_root_dev}
+      MYSQL_DATABASE: swasthik_dev
+      MYSQL_USER: swasthik
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-swasthik_dev}
+    ports:
+      - '127.0.0.1:3307:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP on purpose: the image's temporary init server only listens on a socket.
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  redis:
+    image: redis:7.4-alpine
+    # BullMQ requires noeviction so queued jobs are never dropped.
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    ports:
+      - '127.0.0.1:6380:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    # Catches development email; nothing is delivered. Inbox: http://localhost:8025
+    image: axllent/mailpit:v1.27
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  mysql_data:
+  redis_data:
